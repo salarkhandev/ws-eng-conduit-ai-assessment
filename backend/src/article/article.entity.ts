@@ -31,6 +31,13 @@ export class Article {
   @Property({ fieldName: 'body' })
   body = '';
 
+  @Property({
+    fieldName: 'co_authors',
+    columnType: 'text',
+    nullable: true,
+  })
+  coAuthors?: string;
+
   @Property({ type: 'date', fieldName: 'created_at' })
   createdAt = new Date();
 
@@ -61,6 +68,13 @@ export class Article {
     const o = wrap<Article>(this).toObject() as ArticleDTO;
     o.favorited = user && user.favorites.isInitialized() ? user.favorites.contains(this) : false;
     o.author = this.author.toJSON(user);
+    if (this.author?.email) {
+      (o.author as import('../user/user.entity').UserDTO).email = this.author.email;
+    }
+    o.coAuthors =
+      this.coAuthors && this.coAuthors.trim().length > 0
+        ? this.coAuthors
+        : undefined;
 
     return o;
   }

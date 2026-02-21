@@ -39,6 +39,11 @@ export function ArticleEditor({ onSubmit }: { onSubmit: (ev: React.FormEvent) =>
                 fieldType: 'list',
                 lg: false,
               }),
+              buildGenericFormField({
+                name: 'coAuthors',
+                placeholder: 'Co-authors (comma-separated emails)',
+                lg: false,
+              }),
             ]}
           />
         </div>

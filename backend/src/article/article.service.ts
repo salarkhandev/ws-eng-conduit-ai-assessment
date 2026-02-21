@@ -1,7 +1,7 @@
 import { EntityManager, QueryOrder, wrap } from '@mikro-orm/core';
 import { EntityRepository } from '@mikro-orm/mysql';
 import { InjectRepository } from '@mikro-orm/nestjs';
-import { Injectable } from '@nestjs/common';
+import { Injectable, ForbiddenException } from '@nestjs/common';
 
 import { User } from '../user/user.entity';
 import { Article } from './article.entity';
@@ -155,22 +155,56 @@ export class ArticleService {
     );
     const article = new Article(user!, dto.title, dto.description, dto.body);
     article.tagList.push(...dto.tagList);
+
+    if (dto.coAuthors) {
+      const emails = dto.coAuthors
+        .split(',')
+        .map(e => e.trim().toLowerCase())
+        .filter(e => e.length > 0);
+      article.coAuthors = [...new Set(emails)].join(',');
+    }
+
     user?.articles.add(article);
     await this.em.flush();
 
     return { article: article.toJSON(user!) };
   }
 
-  async update(userId: number, slug: string, articleData: Partial<Article>): Promise<IArticleRO> {
-    const user = await this.userRepository.findOne(
+  async update(userId: number, slug: string, dto: Partial<CreateArticleDto>): Promise<IArticleRO> {
+    const user = await this.userRepository.findOneOrFail(
       { id: userId },
       { populate: ['followers', 'favorites', 'articles'] },
     );
-    const article = await this.articleRepository.findOne({ slug }, { populate: ['author'] });
-    wrap(article).assign(articleData);
+    const article = await this.articleRepository.findOneOrFail({ slug }, { populate: ['author'] });
+
+    const coAuthorList = article.coAuthors
+      ?.split(',')
+      .map(e => e.trim().toLowerCase()) || [];
+    const userEmail = user.email.toLowerCase();
+    if (article.author.id !== userId &&
+        !coAuthorList.includes(userEmail)) {
+      throw new ForbiddenException(
+        'You are not authorized to edit this article'
+      );
+    }
+
+    wrap(article).assign(dto);
+
+    if (dto.coAuthors !== undefined) {
+      if (!dto.coAuthors?.trim()) {
+        article.coAuthors = undefined;
+      } else {
+        const emails = dto.coAuthors
+          .split(',')
+          .map(e => e.trim().toLowerCase())
+          .filter(e => e.length > 0);
+        article.coAuthors = [...new Set(emails)].join(',');
+      }
+    }
+
     await this.em.flush();
 
-    return { article: article!.toJSON(user!) };
+    return { article: article.toJSON(user) };
   }
 
   async delete(slug: string) {

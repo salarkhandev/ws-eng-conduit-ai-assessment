@@ -12,7 +12,7 @@ export interface EditorState {
 }
 
 const initialState: EditorState = {
-  article: { title: '', body: '', tagList: [], description: '' },
+  article: { title: '', body: '', tagList: [], coAuthors: '', description: '' },
   tag: '',
   submitting: false,
   errors: {},
