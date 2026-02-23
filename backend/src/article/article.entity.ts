@@ -71,10 +71,7 @@ export class Article {
     if (this.author?.email) {
       (o.author as import('../user/user.entity').UserDTO).email = this.author.email;
     }
-    o.coAuthors =
-      this.coAuthors && this.coAuthors.trim().length > 0
-        ? this.coAuthors
-        : undefined;
+    o.coAuthors = this.coAuthors && this.coAuthors.trim().length > 0 ? this.coAuthors : undefined;
 
     return o;
   }

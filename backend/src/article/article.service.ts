@@ -83,7 +83,6 @@ export class ArticleService {
       },
     );
 
-    console.log('findFeed', { articles: res[0], articlesCount: res[1] });
     return { articles: res[0].map((a) => a.toJSON(user!)), articlesCount: res[1] };
   }
 
@@ -159,8 +158,8 @@ export class ArticleService {
     if (dto.coAuthors) {
       const emails = dto.coAuthors
         .split(',')
-        .map(e => e.trim().toLowerCase())
-        .filter(e => e.length > 0);
+        .map((e) => e.trim().toLowerCase())
+        .filter((e) => e.length > 0);
       article.coAuthors = [...new Set(emails)].join(',');
     }
 
@@ -177,15 +176,10 @@ export class ArticleService {
     );
     const article = await this.articleRepository.findOneOrFail({ slug }, { populate: ['author'] });
 
-    const coAuthorList = article.coAuthors
-      ?.split(',')
-      .map(e => e.trim().toLowerCase()) || [];
+    const coAuthorList = article.coAuthors?.split(',').map((e) => e.trim().toLowerCase()) || [];
     const userEmail = user.email.toLowerCase();
-    if (article.author.id !== userId &&
-        !coAuthorList.includes(userEmail)) {
-      throw new ForbiddenException(
-        'You are not authorized to edit this article'
-      );
+    if (article.author.id !== userId && !coAuthorList.includes(userEmail)) {
+      throw new ForbiddenException('You are not authorized to edit this article');
     }
 
     wrap(article).assign(dto);
@@ -196,8 +190,8 @@ export class ArticleService {
       } else {
         const emails = dto.coAuthors
           .split(',')
-          .map(e => e.trim().toLowerCase())
-          .filter(e => e.length > 0);
+          .map((e) => e.trim().toLowerCase())
+          .filter((e) => e.length > 0);
         article.coAuthors = [...new Set(emails)].join(',');
       }
     }

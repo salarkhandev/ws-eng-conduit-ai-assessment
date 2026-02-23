@@ -92,9 +92,7 @@ function ArticlePageBanner(props: { article: Article; metaSection: MetaSectionSt
     <div className='banner'>
       <div className='container'>
         <h1>{props.article.title}</h1>
-        {props.article.coAuthors && (
-          <p>Co-authors: {props.article.coAuthors}</p>
-        )}
+        {props.article.coAuthors && <p>Co-authors: {props.article.coAuthors}</p>}
 
         <ArticleMeta {...props} />
       </div>
@@ -111,10 +109,7 @@ function ArticleMeta({
   metaSection: MetaSectionState;
   user: User | null;
 }) {
-  const coAuthorList =
-    article.coAuthors
-      ?.split(',')
-      .map(e => e.trim().toLowerCase()) || [];
+  const coAuthorList = article.coAuthors?.split(',').map((e) => e.trim().toLowerCase()) || [];
 
   const canEdit =
     user?.email?.toLowerCase() === article.author?.email?.toLowerCase() ||
